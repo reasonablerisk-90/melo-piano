@@ -104,6 +104,13 @@ h1,h2,h3{font-family:var(--hf);line-height:1.05;margin:0}
 .micb.on{background:#2fb35a;color:#fff}
 .micb.err{background:#ffd3d3}
 .micb{position:relative}
+.heard{background:#2fb35a;color:#fff;border-radius:22px;padding:0 14px;min-height:40px;display:inline-flex;align-items:center;font:800 18px var(--hf)}
+.heard.flash{animation:hf .5s}
+@keyframes hf{0%{transform:scale(1.25)}}
+.meter{height:22px;border-radius:11px;background:light-dark(#efe5c8,#1b1546);position:relative;overflow:hidden;margin:10px 0}
+.meter i{position:absolute;inset:0 auto 0 0;background:#2fb35a;border-radius:11px;width:0}
+.meter b{position:absolute;top:0;bottom:0;width:3px;background:var(--coral)}
+.livenote{font:800 44px/1.1 var(--hf)}
 .micb .lvl{position:absolute;inset:-5px;border-radius:50%;border:4px solid #2fb35a;opacity:0;pointer-events:none}
 
 /* free play */
@@ -184,7 +191,7 @@ textarea{min-height:90px;resize:vertical}
     <div class="modes" id="modes">
       <button data-mode="listen">Listen</button><button data-mode="learn">Learn</button><button data-mode="star">Star play</button>
     </div>
-    <button class="ib micb" data-act="mic" aria-label="Listening"><span class="lvl"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 9a5 5 0 0 1 10 0c0 3-3 4-3 7a2.5 2.5 0 0 1-5 0"/><path d="M10 9.5a2 2 0 0 1 4 0"/></svg></button>
+    <span class="heard" hidden>Listening…</span><button class="ib micb" data-act="mic" aria-label="Listening"><span class="lvl"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 9a5 5 0 0 1 10 0c0 3-3 4-3 7a2.5 2.5 0 0 1-5 0"/><path d="M10 9.5a2 2 0 0 1 4 0"/></svg></button>
   </div>
   <div class="stage"><span id="lMelo"></span><div class="say" id="say">Let's play!</div></div>
   <div class="track" id="track"><div class="lane" id="lane"></div></div>
@@ -198,7 +205,7 @@ textarea{min-height:90px;resize:vertical}
   <div class="top">
     <button class="ib" data-act="home" aria-label="Back to map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
     <h1>Free play</h1>
-    <button class="ib micb" data-act="mic" aria-label="Listening"><span class="lvl"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 9a5 5 0 0 1 10 0c0 3-3 4-3 7a2.5 2.5 0 0 1-5 0"/><path d="M10 9.5a2 2 0 0 1 4 0"/></svg></button>
+    <span class="heard" hidden>Listening…</span><button class="ib micb" data-act="mic" aria-label="Listening"><span class="lvl"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 9a5 5 0 0 1 10 0c0 3-3 4-3 7a2.5 2.5 0 0 1-5 0"/><path d="M10 9.5a2 2 0 0 1 4 0"/></svg></button>
   </div>
   <div class="freeTop"><span id="fMelo"></span><div class="big" id="bigNote">?<small>play a key</small></div></div>
   <div class="kbwrap" style="flex:0 0 38%"><div class="kb" id="fkb"></div></div>
@@ -330,8 +337,8 @@ function melo(mood='happy',hat=S.hat){
 }
 
 /* ---------- audio ---------- */
-let AC=null,muteUntil=0;
-function ac(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}return AC}
+let AC=null,muteUntil=0;const appNotes=[];
+function ac(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});if(AC.state!=='running')AC.resume()}catch(e){}return AC}
 function tone(m,dur=.5,when=0,force=false){
   if(!S.cfg.sound&&!force)return;const c=ac();if(!c)return;
   const t=c.currentTime+when,f=440*2**((m-69)/12),g=c.createGain(),lp=c.createBiquadFilter();
@@ -341,26 +348,34 @@ function tone(m,dur=.5,when=0,force=false){
   o1.connect(g);o2.connect(g2);g2.connect(g);g.connect(lp);lp.connect(c.destination);
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.3,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+dur+.6);
   o1.start(t);o2.start(t);o1.stop(t+dur+.7);o2.stop(t+dur+.7);
-  muteUntil=Math.max(muteUntil,performance.now()+(when+dur+.8)*1000);
+  // remember what the iPad itself played, so the mic doesn't count it as the child's note
+  const now=performance.now();appNotes.push({m,from:now+when*1000-50,until:now+(when+dur+.7)*1000});
+  while(appNotes.length>40)appNotes.shift();
 }
-const chime=()=>[72,76,79].forEach((m,i)=>tone(m,.2,i*.08));
+const chime=()=>[84,88,91].forEach((m,i)=>tone(m,.15,i*.07));
 const fanfare=()=>[67,72,76,79,84].forEach((m,i)=>tone(m,i===4?.8:.18,i*.12,true));
 let lastSpeak=0;
 function speak(t,force){
   if(!S.cfg.voice||!window.speechSynthesis)return;
   const now=performance.now();if(!force&&now-lastSpeak<2500)return;lastSpeak=now;
-  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/♯/g,' sharp'));u.rate=.95;u.pitch=1.25;speechSynthesis.speak(u);muteUntil=Math.max(muteUntil,now+t.length*75+500)}catch(e){}
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/♯/g,' sharp'));u.rate=.95;u.pitch=1.25;speechSynthesis.speak(u)}catch(e){}
 }
 
 /* ---------- microphone listening ---------- */
-const mic={on:false,err:'',an:null,buf:null,hist:[],sm:null,sn:0,armed:true,last:null,ef:-99,f:0};
-let onRaw=null;
+const mic={on:false,err:'',an:null,buf:null,hist:[],sm:null,sn:0,armed:true,last:null,ef:-99,f:0,r:0,heard:'',heardAt:0};
+let onRaw=null,onLive=null;
+const micThr=()=>.02/S.cfg.sens;
 async function startMic(){
   try{
     const c=ac();
     const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
-    const src=c.createMediaStreamSource(st),an=c.createAnalyser();an.fftSize=2048;src.connect(an);
-    mic.an=an;mic.buf=new Float32Array(2048);mic.on=true;mic.err='';S.cfg.mic=true;save();updMic();
+    try{await c.resume()}catch(e){}
+    const src=c.createMediaStreamSource(st),an=c.createAnalyser(),z=c.createGain();
+    an.fftSize=2048;z.gain.value=0;
+    // Safari only runs audio nodes that lead to the speakers: route through a silent gain
+    src.connect(an);an.connect(z);z.connect(c.destination);
+    mic.an=an;mic.buf=new Float32Array(2048);mic.on=true;mic.err='';mic.stream=st;S.cfg.mic=true;save();updMic();
+    st.getAudioTracks().forEach(t=>t.addEventListener('ended',()=>{mic.on=false;mic.tried=0;updMic()}));
     requestAnimationFrame(loop);return true;
   }catch(e){mic.on=false;mic.err=(e&&e.name)||'blocked';updMic();return false}
 }
@@ -368,34 +383,46 @@ function yin(b,sr){
   const W=1024,maxT=Math.min(Math.floor(sr/58),b.length-W),minT=Math.floor(sr/1500),d=new Float32Array(maxT+1);
   for(let t=1;t<=maxT;t++){let s=0;for(let j=0;j<W;j++){const x=b[j]-b[j+t];s+=x*x}d[t]=s}
   let run=0;d[0]=1;for(let t=1;t<=maxT;t++){run+=d[t];d[t]=run?d[t]*t/run:1}
-  let tau=-1;for(let t=minT;t<=maxT;t++){if(d[t]<.15){while(t+1<=maxT&&d[t+1]<d[t])t++;tau=t;break}}
+  let tau=-1;for(let t=minT;t<=maxT;t++){if(d[t]<.2){while(t+1<=maxT&&d[t+1]<d[t])t++;tau=t;break}}
+  if(tau<0){let mn=1;for(let t=minT;t<=maxT;t++)if(d[t]<mn){mn=d[t];tau=t}if(mn>.35)return null}
   if(tau<1)return null;
   let bt=tau;if(tau<maxT){const a=d[tau-1],c=d[tau],e=d[tau+1],den=a+e-2*c;if(den)bt=tau+(a-e)/(2*den)}
   return sr/bt;
 }
 function loop(){
   if(!mic.on)return;requestAnimationFrame(loop);
+  if(AC&&AC.state!=='running'){AC.resume();return}
   if((++mic.f)%2)return;
   mic.an.getFloatTimeDomainData(mic.buf);
-  let r=0;for(let i=0;i<mic.buf.length;i++)r+=mic.buf[i]*mic.buf[i];r=Math.sqrt(r/mic.buf.length);
-  const thr=.04/S.cfg.sens,h=mic.hist;h.push(r);if(h.length>8)h.shift();
-  document.querySelectorAll('.micb .lvl').forEach(e=>e.style.opacity=Math.min(1,r/thr/3));
-  if(performance.now()<muteUntil){mic.sn=0;mic.armed=true;mic.last=null;return}
-  if(r<thr){mic.armed=true;mic.last=null;mic.sn=0;return}
+  let r=0;for(let i=0;i<mic.buf.length;i++)r+=mic.buf[i]*mic.buf[i];r=Math.sqrt(r/mic.buf.length);mic.r=r;
+  const thr=micThr(),h=mic.hist;h.push(r);if(h.length>8)h.shift();
+  document.querySelectorAll('.micb .lvl').forEach(e=>e.style.opacity=Math.min(1,r/thr/2));
+  const live=x=>{if(onLive)onLive(r,thr,x)};
+  if(performance.now()<muteUntil){mic.sn=0;mic.armed=true;mic.last=null;return live(null)}
+  if(r<thr){mic.armed=true;mic.last=null;mic.sn=0;return live(null)}
   if(mic.f-mic.ef>14&&h.length>=8&&r>Math.min(...h)*1.8)mic.armed=true;
-  const p=yin(mic.buf,AC.sampleRate);if(!p){mic.sn=0;return}
+  const p=yin(mic.buf,AC.sampleRate);if(!p){mic.sn=0;return live(null)}
   const mf=69+12*Math.log2(p/440),adj=mf-S.cfg.cents/100,m=Math.round(adj);
+  live(mf);
+  if(onRaw){if(m===mic.sm)mic.sn++;else{mic.sm=m;mic.sn=1}if(mic.sn>=3){mic.sn=0;onRaw(mf)}return}
   if(Math.abs(adj-m)>.45)return;
   if(m===mic.sm)mic.sn++;else{mic.sm=m;mic.sn=1}
   const need=mic.armed?2:3;
   if(mic.sn>=need&&(mic.armed||m!==mic.last)){
     mic.armed=false;mic.last=m;mic.ef=mic.f;
-    if(onRaw){onRaw(mf);return}
-    const mm=m+S.cfg.shift;if(mm>=LO-12&&mm<=HI+12)onNote(mm,'mic');
+    const now=performance.now(),mm=m+S.cfg.shift;
+    if(appNotes.some(a=>(a.m===mm||Math.abs(a.m-mm)===12)&&now>=a.from&&now<=a.until))return;
+    mic.heard=NAMES[((mm%12)+12)%12];mic.heardAt=now;showHeard();
+    if(mm>=LO-12&&mm<=HI+12)onNote(mm,'mic');
   }
 }
-function updMic(){document.querySelectorAll('.micb').forEach(b=>{b.classList.toggle('on',mic.on);b.classList.toggle('err',!mic.on&&!!mic.err);b.title=mic.on?'Listening to your keyboard':'Tap mode: tap to turn on listening'})}
-const MICHELP='Listening is not allowed on this page. Open Melo from its own web address (see the grown-ups corner) so it can hear the keyboard. Tap mode works now.';
+function showHeard(){document.querySelectorAll('.heard').forEach(e=>{e.textContent='I hear '+mic.heard;e.classList.remove('flash');void e.offsetWidth;e.classList.add('flash')})}
+function updMic(){
+  document.querySelectorAll('.micb').forEach(b=>{b.classList.toggle('on',mic.on);b.classList.toggle('err',!mic.on&&!!mic.err);b.title=mic.on?'Listening to your keyboard':'Tap mode: tap to turn on listening'});
+  document.querySelectorAll('.heard').forEach(e=>{e.hidden=!mic.on;if(mic.on&&!mic.heard)e.textContent='Listening…'});
+}
+const ONCLAUDE=/claude\.ai|claudeusercontent|anthropic/.test(location.hostname)||window.self!==window.top;
+const MICHELP=ONCLAUDE?'Listening is not allowed on this page. Open Melo from its own web address (see the grown-ups corner) so it can hear the keyboard. Tap mode works now.':'Melo is not allowed to use the microphone. On the iPad, open Settings, then Safari, then Microphone, and choose Ask or Allow. Then close Melo fully and open it again.';
 
 /* ---------- keyboard drawing ---------- */
 function kbHTML(lo,hi,o={}){
@@ -464,10 +491,11 @@ function setMode(mode,quiet){
   else if(!quiet){say(mode==='learn'?'Play the glowing key!':'Star play! Keys only glow if you get stuck.',null,true)}
   target();
 }
-function stopDemo(){if(L){L.timers.forEach(clearTimeout);L.timers=[]}clearTimeout(L&&L.ht)}
+function stopDemo(){muteUntil=0;if(L){L.timers.forEach(clearTimeout);L.timers=[]}clearTimeout(L&&L.ht)}
 function playDemo(){
   if(!L||L.mode!=='listen')return;let t=0;const spb=60/96;
   L.notes.forEach((n,i)=>{L.timers.push(setTimeout(()=>{setNow(i);flash(n.m)},t*1000));tone(n.m,n.d*spb*.85,t,true);t+=n.d*spb});
+  muteUntil=performance.now()+t*1000+900;
   L.timers.push(setTimeout(()=>{if(L&&L.mode==='listen'){S.learned[L.lv.id]=S.learned[L.lv.id]||0;save();setMode('learn',true);say('Your turn! Play the glowing key.',null,true)}},t*1000+600));
 }
 function setNow(i){
@@ -560,11 +588,11 @@ document.addEventListener('click',e=>{
   else if(a==='close')close();
   else if(a&&ACTS[a])ACTS[a](b);
 });
-function micInfo(){modal(`<div class="card">${melo()}<h2>I'm listening!</h2><p>Play a key on your keyboard and I'll hear it. Turn the keyboard rhythm off so I can hear clearly.</p><div class="row"><button class="btn alt" data-act="calib">Tune to keyboard</button><button class="btn" data-act="close">OK</button></div></div>`)}
+function micInfo(){testMic()}
 
 /* ---------- modal ---------- */
 function modal(h){const o=$('#ov');o.innerHTML=h;o.hidden=false}
-function close(){$('#ov').hidden=true;$('#ov').innerHTML='';onRaw=null}
+function close(){$('#ov').hidden=true;$('#ov').innerHTML='';onRaw=null;onLive=null}
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov'&&!$('#ov .nox'))close()});
 
 /* ---------- welcome & setup ---------- */
@@ -575,6 +603,7 @@ function welcome(){
 const ACTS={
  named(){S.name=$('#nm').value.trim().slice(0,20);S.seen=true;save();renderHome();setup()},
  calib(){calibrate()},
+ testmic(){if(mic.on)testMic();else startMic().then(ok=>ok?testMic():modal(`<div class="card">${melo('hmm')}<h2>Tap mode for now</h2><p>${MICHELP}</p><div class="row"><button class="btn" data-act="close">OK</button></div></div>`))},
  micon(){if(mic.on)return calibrate();startMic().then(ok=>ok?calibrate():modal(`<div class="card">${melo('hmm')}<h2>Tap mode for now</h2><p>${MICHELP}</p><div class="row"><button class="btn" data-act="close">Start playing</button></div></div>`))},
  gate(){const v=+$('#ga').value;if(v===gateAns)parentPanel();else{$('#gerr').textContent='Not quite. Ask a grown-up!'}},
  tog(b){const k=b.dataset.k;S.cfg[k]=b.checked;save()},
@@ -604,18 +633,39 @@ function setup(){
   <p>Melo can listen to your keyboard and hear every note you play.</p>
   <div class="row"><button class="btn" data-act="micon">Turn on listening</button><button class="btn alt" data-act="close">Use tap mode</button></div></div>`);
 }
+const METER=`<div class="meter" aria-label="Sound level"><i id="mtr"></i><b id="mth"></b></div><p class="note" id="mtxt">Play a key…</p>`;
+function liveMeter(){
+  onLive=(r,thr,mf)=>{
+    const i=$('#mtr'),b=$('#mth'),t=$('#mtxt'),ln=$('#live');if(!i){onLive=null;return}
+    const sc=v=>Math.min(100,Math.sqrt(v/(thr*6))*100);
+    i.style.width=sc(r)+'%';b.style.left=sc(thr)+'%';
+    if(mf!=null){const m=Math.round(mf-S.cfg.cents/100)+S.cfg.shift;if(ln)ln.textContent=NAMES[((m%12)+12)%12];t.textContent='I can hear a note!'}
+    else if(r>=thr)t.textContent='I hear sound, but not a clear note. Use the piano sound and switch off rhythms.';
+    else if(r>thr/4)t.textContent='A bit too quiet. Turn the keyboard volume up, move the iPad closer, or raise sensitivity.';
+    else t.textContent='Play a key…';
+  };
+}
+function testMic(){
+  modal(`<div class="card nox"><h2>Listening check</h2><p>Play a few keys. The green bar should cross the red line, and the letter should match the key you pressed.</p>
+  <div class="livenote" id="live">–</div>${METER}
+  <label class="tog">Sensitivity<input type="range" id="sens" min="1" max="10" value="${S.cfg.sens}"></label>
+  <div class="row"><button class="btn alt" data-act="calib">Tune to keyboard</button><button class="btn" data-act="close">Done</button></div></div>`);
+  liveMeter();
+}
 function calibrate(){
   modal(`<div class="card nox">${melo('wow')}<h2>Find middle C</h2>
-  <p>Middle C is the C right in the middle of your keyboard: the white key under the middle <strong>1</strong>. Press it once.</p>
+  <p>Middle C is the C right in the middle of your keyboard: the white key under the middle <strong>1</strong>. Press it and hold it down.</p>
   <div class="kbwrap" style="border-radius:16px;min-height:0;margin:12px 0"><div class="mini"><div class="kb" style="height:46px">${kbHTML(LO,HI,{mc:1}).replace(`data-m="${MID}" style="`,`data-m="${MID}" style="background:#ff5a5f;`)}</div></div></div>
+  ${METER}
   <p id="cal" style="font:800 26px var(--hf)">I'm listening...</p>
   <div class="row"><button class="btn alt" data-act="close">Skip</button></div></div>`);
+  liveMeter();
   onRaw=mf=>{
     const n=Math.round(mf/12)*12,dev=mf-n,el=$('#cal');if(!el)return;
-    if(Math.abs(dev)<.6){S.cfg.cents=Math.round(dev*100);S.cfg.shift=MID-n;save();onRaw=null;chime();
+    if(Math.abs(dev)<.6){S.cfg.cents=Math.round(dev*100);S.cfg.shift=MID-n;save();onRaw=null;onLive=null;chime();
       el.textContent='Got it! Melo knows your keyboard now.';
-      setTimeout(()=>{if($('#cal'))modal(`<div class="card">${melo()}<h2>All set!</h2><p>Play any key and Melo will hear it.</p><div class="row"><button class="btn" data-act="close">Let's play!</button></div></div>`)},900);
-    }else el.textContent=`That sounded like ${NAMES[((Math.round(mf)%12)+12)%12]}. Try the white key just left of the 2 black keys, in the middle.`;
+      setTimeout(()=>{if($('#cal'))modal(`<div class="card">${melo()}<h2>All set!</h2><p>Play any key and Melo will hear it. A green "I hear" sign at the top shows each note Melo hears.</p><div class="row"><button class="btn" data-act="close">Let's play!</button></div></div>`)},900);
+    }else el.textContent=`That sounded like ${NAMES[((Math.round(mf)%12)+12)%12]}. Middle C is the white key just left of the 2 black keys, in the middle.`;
   };
 }
 
@@ -655,7 +705,7 @@ function parentPanel(focus){
   <div class="sec"><h3>Practice minutes, last 7 days</h3><div class="bars">${days.map(d=>`<div class="bar"><span>${esc(d.l)}</span><div><i style="width:${d.m/mx*100}%"></i></div><span>${d.m} min</span></div>`).join('')}</div></div>
   <div class="sec"><h3>Tricky notes</h3>${miss.length?`<p class="note">Notes he was asked for but missed most often.</p><div class="bars">${miss.map(([n,c])=>`<div class="bar" style="--c:${COL[NAMES.indexOf(n)]}"><span>${esc(n)}</span><div><i style="width:${c/mm*100}%"></i></div><span>${c}×</span></div>`).join('')}</div>`:'<p class="note">No misses yet. They show up here after a few lessons.</p>'}</div>
   <div class="sec"><h3>Listening to the keyboard</h3><p>${micState}</p>
-   <div class="row" style="justify-content:flex-start"><button class="btn sm" data-act="micon">${mic.on?'Tune again':'Turn on listening'}</button><button class="btn alt sm" data-act="setup">Keyboard setup tips</button></div>
+   <div class="row" style="justify-content:flex-start"><button class="btn sm" data-act="micon">${mic.on?'Tune again':'Turn on listening'}</button><button class="btn alt sm" data-act="testmic">Listening check</button><button class="btn alt sm" data-act="setup">Keyboard setup tips</button></div>
    <label class="tog">Mic sensitivity (raise it if notes are missed, lower it if noise counts as notes)<input type="range" id="sens" min="1" max="10" value="${S.cfg.sens}"></label>
    <label class="tog">Check the exact octave (harder: the low C and high C count as different)<input type="checkbox" data-k="oct" ${S.cfg.oct?'checked':''}></label>
    <p class="note">To use listening, the app must open from its own web address. Inside the Claude page the browser blocks the microphone. On the iPad, open that address in Safari, tap Share, then Add to Home Screen, so it opens full screen like an app.</p></div>
