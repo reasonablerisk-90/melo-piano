@@ -104,7 +104,7 @@ h1,h2,h3{font-family:var(--hf);line-height:1.05;margin:0}
 .micb.on{background:#2fb35a;color:#fff}
 .micb.err{background:#ffd3d3}
 .micb{position:relative}
-.heard{background:#2fb35a;color:#fff;border-radius:22px;padding:0 14px;min-height:40px;display:inline-flex;align-items:center;font:800 18px var(--hf)}
+.heard{background:linear-gradient(90deg,#3ad66f var(--lv,0%),#1f7a40 var(--lv,0%));color:#fff;border-radius:22px;padding:0 14px;min-height:40px;display:inline-flex;align-items:center;font:800 18px var(--hf)}
 .heard.flash{animation:hf .5s}
 @keyframes hf{0%{transform:scale(1.25)}}
 .meter{height:22px;border-radius:11px;background:light-dark(#efe5c8,#1b1546);position:relative;overflow:hidden;margin:10px 0}
@@ -365,29 +365,34 @@ function speak(t,force){
 const mic={on:false,err:'',an:null,buf:null,hist:[],sm:null,sn:0,armed:true,last:null,ef:-99,f:0,r:0,heard:'',heardAt:0};
 let onRaw=null,onLive=null;
 const micThr=()=>.02/S.cfg.sens;
+const VER='5';
+const NewCtx=sr=>{const C=window.AudioContext||window.webkitAudioContext;try{return sr?new C({sampleRate:sr}):new C()}catch(e){return new C()}};
+function attachMic(c,st){
+  const tr=st.getAudioTracks()[0];
+  const src=c.createMediaStreamSource(st),an=c.createAnalyser(),z=c.createGain();
+  an.fftSize=2048;z.gain.value=0;
+  // Safari only runs audio nodes that lead to the speakers: route through a silent gain
+  src.connect(an);an.connect(z);z.connect(c.destination);
+  if(mic.ctx&&mic.ctx!==c)try{mic.ctx.close()}catch(e){}
+  if(mic.stream&&mic.stream!==st)mic.stream.getTracks().forEach(t=>t.stop());
+  Object.assign(mic,{ctx:c,an,buf:new Float32Array(2048),on:true,err:'',stream:st,track:tr,zero:0});
+}
 async function startMic(){
   try{
     ac();
+    // make and start the mic's sound engine right away, while the tap still counts as a tap
+    const c=NewCtx();try{c.resume()}catch(e){}
     const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
-    const tr=st.getAudioTracks()[0],set=tr&&tr.getSettings?tr.getSettings():{};
-    // A separate audio engine just for the mic, made after permission and at the mic's own rate:
-    // iPads can hand a mic to an older engine at a different rate and deliver only silence.
-    const Ctx=window.AudioContext||window.webkitAudioContext;let c;
-    try{c=set.sampleRate?new Ctx({sampleRate:set.sampleRate}):new Ctx()}catch(e){c=new Ctx()}
     try{await c.resume()}catch(e){}
-    const src=c.createMediaStreamSource(st),an=c.createAnalyser(),z=c.createGain();
-    an.fftSize=2048;z.gain.value=0;
-    // Safari only runs audio nodes that lead to the speakers: route through a silent gain
-    src.connect(an);an.connect(z);z.connect(c.destination);
-    if(mic.ctx)try{mic.ctx.close()}catch(e){}
-    if(mic.stream)mic.stream.getTracks().forEach(t=>t.stop());
-    Object.assign(mic,{ctx:c,an,buf:new Float32Array(2048),on:true,err:'',stream:st,track:tr,quiet:0});
+    mic.rebuilt=0;attachMic(c,st);
     S.cfg.mic=true;save();updMic();
-    if(tr)tr.addEventListener('ended',()=>{mic.on=false;mic.tried=0;updMic()});
+    if(mic.track)mic.track.addEventListener('ended',()=>{mic.on=false;mic.tried=0;updMic()});
     if(!mic.looping){mic.looping=1;requestAnimationFrame(loop)}
     return true;
   }catch(e){mic.on=false;mic.err=(e&&e.name)||'blocked';updMic();return false}
 }
+function unlock(){ac();if(mic.ctx&&mic.ctx.state!=='running')try{mic.ctx.resume()}catch(e){}}
+['touchend','click'].forEach(ev=>document.addEventListener(ev,unlock,{passive:true}));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&mic.ctx&&mic.ctx.state!=='running')try{mic.ctx.resume()}catch(e){}});
 function yin(b,sr){
   const W=1024,maxT=Math.min(Math.floor(sr/58),b.length-W),minT=Math.floor(sr/1500),d=new Float32Array(maxT+1);
@@ -407,6 +412,8 @@ function loop(){
   if(mic.f%20===0)diag();
   mic.an.getFloatTimeDomainData(mic.buf);
   let r=0;for(let i=0;i<mic.buf.length;i++)r+=mic.buf[i]*mic.buf[i];r=Math.sqrt(r/mic.buf.length);mic.r=r;
+  if(r===0){if(++mic.zero>45&&!mic.rebuilt&&mic.stream){mic.rebuilt=1;const sr=mic.track&&mic.track.getSettings?mic.track.getSettings().sampleRate:0;const c=NewCtx(sr);try{c.resume()}catch(e){}attachMic(c,mic.stream);return}}else mic.zero=0;
+  document.querySelectorAll('.heard').forEach(e=>e.style.setProperty('--lv',Math.min(100,Math.sqrt(r/(micThr()*6))*100)+'%'));
   const thr=micThr(),h=mic.hist;h.push(r);if(h.length>8)h.shift();
   document.querySelectorAll('.micb .lvl').forEach(e=>e.style.opacity=Math.min(1,r/thr/2));
   const live=x=>{if(onLive)onLive(r,thr,x)};
@@ -428,6 +435,15 @@ function loop(){
   }
 }
 function diag(){
+  const ds=document.getElementById('dstat');
+  if(ds){const c=mic.ctx,t=mic.track;let m,ok=false;
+    if(!mic.on||!c)m='Listening is off. Tap Restart listening.';
+    else if(c.state!=='running')m='The iPad has paused Melo\'s sound. Tap Restart listening.';
+    else if(t&&t.muted)m='The iPad microphone is muted or busy. Close other apps that use the mic, then tap Restart listening.';
+    else if(mic.zero>10)m='No sound is reaching Melo at all. Check Settings, then Safari, then Microphone.';
+    else if(mic.r<micThr()/4)m='Melo is on, but it\'s quiet. Press a piano key.';
+    else{m='Melo can hear sound.';ok=true}
+    ds.textContent=m;ds.style.color=ok?'#1f9a4b':'#d62f35'}
   const e=document.getElementById('diag');if(!e)return;
   const c=mic.ctx,t=mic.track,thr=micThr();
   e.textContent=`Level ${mic.r.toFixed(4)} (needs ${thr.toFixed(4)}) · Pitch ${mic.hz?Math.round(mic.hz)+' Hz':'none'} · Engine ${c?c.state+' '+c.sampleRate+' Hz':'none'} · Mic ${t?t.readyState+(t.muted?' muted':'')+(t.enabled?'':' disabled'):'none'} · Tune ${S.cfg.cents} c, shift ${S.cfg.shift}`;
@@ -666,7 +682,8 @@ function testMic(){
   modal(`<div class="card nox"><h2>Listening check</h2><p>Play a few keys. The green bar should cross the red line, and the letter should match the key you pressed.</p>
   <div class="livenote" id="live">–</div>${METER}
   <label class="tog">Sensitivity<input type="range" id="sens" min="1" max="10" value="${S.cfg.sens}"></label>
-  <p class="note" id="diag" style="font-size:14px">Details appear here…</p>
+  <p id="dstat" style="font:800 22px var(--hf)">Checking…</p>
+  <p class="note" id="diag" style="font-size:14px">Details appear here…</p><p class="note">Version ${VER}</p>
   <div class="row"><button class="btn alt" data-act="restartmic">Restart listening</button><button class="btn alt" data-act="calib">Tune to keyboard</button><button class="btn" data-act="close">Done</button></div></div>`);
   liveMeter();
 }
@@ -716,7 +733,7 @@ function parentPanel(focus){
   const all=worlds().flatMap(w=>w.levels),done=all.filter(l=>S.stars[l.id]).length;
   const miss=Object.entries(S.miss).sort((a,b)=>b[1]-a[1]).slice(0,5),mm=Math.max(1,...miss.map(x=>x[1]));
   const micState=mic.on?`Listening is on${S.cfg.cents||S.cfg.shift?`. Tuned: ${S.cfg.cents>0?'+':''}${S.cfg.cents} cents${S.cfg.shift?`, octave shift ${S.cfg.shift>0?'+':''}${S.cfg.shift/12}`:''}`:''}.`:mic.err?'Listening is blocked on this page, so tap mode is on.':'Listening is off, so tap mode is on.';
-  modal(`<div class="card wide"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h2>Grown-ups corner</h2><button class="btn alt sm" data-act="close">Done</button></div>
+  modal(`<div class="card wide"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h2>Grown-ups corner <small class="note" style="font:700 15px Nunito,sans-serif">version ${VER}</small></h2><button class="btn alt sm" data-act="close">Done</button></div>
   <div class="grid2" style="margin-top:12px">
    <div class="stat"><b>${total()}</b>stars earned</div><div class="stat"><b>${done} / ${all.length}</b>levels finished</div>
    <div class="stat"><b>${streakNow()}</b>days in a row</div><div class="stat"><b>${wk} min</b>practice this week</div></div>
