@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mosaico Spanish course</title>
+<meta name="claude:search" content="A 12-week beginner Spanish course and tutor. Learners follow a daily plan of spaced review, short lessons and speaking, with audio, typing, sentence building and a mystery story in twelve episodes, and can chat with an AI tutor called Lucía. Each finished lesson lays a painted Talavera tile on a blue wall. Similar to language apps, flashcards and phrasebooks.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Asap:wght@400;600;700&family=Sansita:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#12151d);--ink:light-dark(#14182b,#f2f3f7);--soft:light-dark(#555b73,#adb3c7);--line:light-dark(#d9dce8,#343a4b);--fill:light-dark(#f1f3fa,#1d2230);--blue:#1546c0;--link:light-dark(#1546c0,#9db8ff);--yel:#ffc629;--org:#ee4f1b;--ok:light-dark(#0f7a50,#52d39c);--okbg:light-dark(#dcf5e8,#133527);--no:light-dark(#b8300a,#ff9a78);--nobg:light-dark(#ffe6dc,#43200f);--hf:Sansita,"Trebuchet MS",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Asap,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--hf);font-weight:800;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(26px,3.4vw,36px)}h3{font-size:21px}
+p{margin:.5em 0;max-width:66ch}[hidden]{display:none!important}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+a{color:var(--link)}
+:focus-visible{outline:3px solid var(--org);outline-offset:2px}
+.w{max-width:1200px;margin:0 auto;padding-inline:max(16px,3vw)}
+.soft{color:var(--soft)}.small{font-size:15px}
+header{position:sticky;top:0;z-index:5;background:var(--blue);color:#fff}
+header .w{display:flex;align-items:center;gap:4px 20px;min-height:56px;flex-wrap:wrap}
+header b{font:800 24px var(--hf);margin-right:auto}
+nav{display:flex;gap:2px}
+nav a{color:#fff;text-decoration:none;padding:10px 12px;min-height:44px;font-weight:600;border-bottom:4px solid transparent}
+nav a.on{border-color:var(--yel)}
+@media(max-width:640px){header b{display:none}nav{width:100%;justify-content:space-between}nav a{padding:10px 8px;font-size:16px}}
+.btn{min-height:48px;border:0;border-radius:8px;padding:10px 20px;font-weight:700;background:var(--blue);color:#fff}
+.btn.y{background:var(--yel);color:#14182b}.btn.q{background:var(--fill);color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.lg{font-size:20px;padding:14px 26px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.tile{display:block;width:100%;aspect-ratio:1}
+/* today */
+.hero{background:var(--blue);color:#fff;padding-block:clamp(22px,4vw,52px)}
+.hero .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.wall{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px}
+.hero p{font-size:18px}
+.steps{list-style:none;margin:20px 0 0;padding:0}
+.steps li{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid #ffffff4d}
+.steps li>span:nth-child(2){flex:1}.steps small{display:block;font-size:15px;opacity:.9}
+.tick{width:26px;height:26px;border-radius:50%;border:2px solid #fff;flex:none;display:grid;place-items:center}
+.tick.on{background:var(--yel);border-color:var(--yel);color:#14182b}
+.tick svg{width:16px}
+@media(max-width:660px){.hero .w{grid-template-columns:minmax(0,1fr)}.wall{grid-template-columns:repeat(12,minmax(0,1fr));gap:2px;order:-1}}
+.sec{padding-block:clamp(28px,4vw,52px)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:32px clamp(24px,5vw,64px)}
+.bar{display:grid;grid-template-columns:44px minmax(0,1fr) 62px;gap:10px;align-items:center;margin:8px 0}
+.bar div{background:var(--fill);height:20px;border-radius:3px}.bar i{display:block;height:100%;background:var(--org);border-radius:3px}
+.say{border:0;background:var(--fill);border-radius:6px;padding:2px 9px;min-height:34px;font-weight:700;color:var(--link)}
+/* course */
+.unit{display:grid;grid-template-columns:clamp(72px,12vw,132px) minmax(0,1fr);gap:clamp(14px,3vw,32px);padding-block:24px;border-top:1px solid var(--line);align-items:start}
+.unit.cur{border-top:4px solid var(--org)}
+.les{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px;margin-top:14px}
+.les button{display:flex;gap:10px;align-items:center;text-align:left;border:0;background:var(--fill);border-radius:8px;padding:8px;min-height:60px;font-weight:600;line-height:1.25}
+.les button svg.tile{width:44px;flex:none;border-radius:3px}
+.les small{display:block;font-weight:400;color:var(--soft);font-size:14px}
+.month{background:var(--yel);color:#14182b;padding-block:16px}
+.month p{margin:4px 0 0}
+/* session */
+.stage{max-width:720px;margin:0 auto;padding:18px 16px 190px}
+.top{display:flex;gap:14px;align-items:center;margin-bottom:26px}
+.prog{flex:1;height:12px;background:var(--fill);border-radius:6px;overflow:hidden}.prog i{display:block;height:100%;background:var(--org)}
+.big{font:800 clamp(28px,6vw,42px)/1.15 var(--hf);margin:10px 0 20px}
+.opts{display:grid;gap:10px}
+.opts button{min-height:56px;text-align:left;border:2px solid var(--line);background:var(--bg);border-radius:8px;padding:10px 16px;font-weight:600;font-size:18px}
+.opts button.good{border-color:var(--ok);background:var(--okbg)}.opts button.bad{border-color:var(--no);background:var(--nobg)}
+.meet{display:grid;gap:0}
+.meet button{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:center;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:14px 4px;min-height:72px}
+.meet b{display:block;font-size:22px;line-height:1.25}.meet svg,.spk svg{width:26px;fill:var(--link)}
+.meet .ic{width:40px;height:40px;border-radius:50%;background:var(--fill);display:grid;place-items:center}
+.spk{width:88px;height:88px;border-radius:50%;border:0;background:var(--blue);display:grid;place-items:center}.spk svg{width:44px;fill:#fff}
+.tip{font-size:19px}.tip p{margin:0 0 1em}
+.ans{min-height:64px;border-bottom:3px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;padding:8px 0;margin-bottom:18px}
+.chip{border:2px solid var(--line);background:var(--bg);border-radius:8px;min-height:46px;padding:6px 14px;font-weight:600;font-size:18px}
+.chip.used{visibility:hidden}
+input[type=text],select{width:100%;min-height:52px;border:2px solid var(--line);border-radius:8px;background:var(--bg);padding:8px 14px;font-size:19px}
+.keys{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.keys button{width:44px;height:44px;border:0;border-radius:6px;background:var(--fill);font-size:19px}
+.foot{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding:14px 0 max(14px,env(safe-area-inset-bottom,0px));z-index:6}
+.foot.good{background:var(--okbg)}.foot.bad{background:var(--nobg)}
+.foot .in{max-width:720px;margin:0 auto;padding-inline:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.foot .msg{flex:1 1 240px}.foot .msg b{font-size:18px}
+.lay{width:min(240px,56vw);margin:0 auto 24px;border-radius:6px;overflow:hidden;animation:lay .5s cubic-bezier(.3,1.5,.6,1)}
+@keyframes lay{from{transform:scale(1.5) rotate(9deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+/* scene & chat */
+.line{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-top:1px solid var(--line)}
+.line .who{font-weight:700;color:var(--soft);font-size:15px;grid-column:1/-1}
+.line .es{font-size:20px;font-weight:600}.line .en{grid-column:1/-1;color:var(--soft)}
+.chat{display:grid;gap:14px;margin:18px 0}
+.bub{max-width:88%;border-radius:12px;padding:12px 16px;background:var(--fill)}
+.bub.me{justify-self:end;background:var(--blue);color:#fff}
+.bub .es{font-size:19px;font-weight:600}
+.fix{border-radius:12px;padding:10px 16px;background:light-dark(#fff1c4,#40340b);max-width:88%;justify-self:end}
+.send{display:flex;gap:8px;flex-wrap:wrap}.send input{flex:1 1 130px;width:auto}
+/* words */
+.wd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 74px;gap:12px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.wd button{border:0;background:none;text-align:left;font-weight:700;min-height:44px;padding:0;color:var(--link)}
+.str{display:flex;gap:3px}.str i{width:9px;height:14px;border-radius:2px;background:var(--line)}.str i.f{background:var(--org)}
+.flt{display:grid;grid-template-columns:minmax(0,3fr) minmax(140px,2fr);gap:10px;margin:18px 0}
+/* plan */
+.day{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.mile{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.mile div{padding:24px clamp(16px,3vw,32px)}.mile div:nth-child(1){background:var(--blue);color:#fff}.mile div:nth-child(2){background:var(--yel);color:#14182b}.mile div:nth-child(3){background:#c93d0e;color:#fff}
+label{display:block;font-weight:700;margin-bottom:6px}
+ul.t{padding-left:20px;margin:.5em 0}ul.t li{margin:.4em 0;max-width:66ch}
+</style>
+</head>
+<body>
+<header id="hd"><div class="w"><b>Mosaico</b><nav aria-label="Sections"><a href="#today">Today</a><a href="#course">Course</a><a href="#talk">Talk</a><a href="#words">Words</a><a href="#plan">Plan</a></nav></div></header>
+<main id="app"></main>
+<template id="planT">
+<section class="sec w">
+ <h1>From zero to real conversations in 12 weeks</h1>
+ <p>The course asks for about 25 minutes a day, six days a week. It is built on four habits that good tutors insist on, because they decide who is still speaking Spanish in a year.</p>
+ <div class="two" style="margin-top:28px">
+  <div><h3>Speak from the first day</h3><p>Say every phrase aloud, twice, copying the audio. Silent study trains your eyes and leaves your mouth behind.</p></div>
+  <div><h3>Learn phrases, then rules</h3><p>You get whole sentences you can use today. Each lesson explains one pattern, only after you have a reason to care about it.</p></div>
+  <div><h3>Recall, do not reread</h3><p>Reviews make you produce the answer just before you would forget it: after 1 day, then 3, 7, 16, 35 and 80.</p></div>
+  <div><h3>Expect to be wrong</h3><p>A missed answer comes straight back and is scheduled sooner. Mistakes tell the course what to teach you next.</p></div>
+ </div>
+</section>
+<section class="mile" aria-label="Milestones">
+ <div><h2>Month 1</h2><p>Weeks 1 to 4. Greetings, family, ordering, prices, directions. You can survive a day in a Spanish-speaking town with short sentences.</p></div>
+ <div><h2>Month 2</h2><p>Weeks 5 to 8. Work, tastes, plans, time. You can hold a five-minute chat with someone patient.</p></div>
+ <div><h2>Month 3</h2><p>Weeks 9 to 12. Shopping, the past, opinions, problems. You can tell a simple story and recover when you are lost.</p></div>
+</section>
+<section class="sec w two">
+ <div><h2>Your week</h2>
+  <div class="day" style="margin-top:14px"><b>Four days</b><span>Reviews, one new lesson or story episode, two minutes of talking. That completes one unit a week.</span></div>
+  <div class="day"><b>Two days</b><span>No new material. Reviews, then a longer talk with Lucía or acting out a scene.</span></div>
+  <div class="day"><b>One day</b><span>Rest, or a song or show in Spanish for fun.</span></div>
+  <div class="day"><b>Bad days</b><span>Do the reviews only. Five minutes keeps what you have; a skipped week costs a lot more.</span></div>
+ </div>
+ <div><h2>What to expect</h2>
+  <p>Twelve weeks at this pace is about 30 hours. The usual estimate for a full beginner level (A1) is 60 to 100 hours, so you will have its most useful core and not all of it.</p>
+  <p>You will manage everyday exchanges with patient people. Films and fast group chat will still be hard, and that is normal. The US State Department plans on roughly 600 to 750 class hours for professional Spanish.</p>
+  <p>Understanding usually lags behind speaking around week 5. Slow the audio, replay the story episodes and keep going.</p>
+ </div>
+</section>
+<section class="sec" style="background:var(--fill)"><div class="w two">
+ <div><h2>Outside the app</h2><ul class="t">
+  <li><a href="https://www.languagetransfer.org">Language Transfer</a>: free audio course that explains how Spanish thinks. Good for walks.</li>
+  <li><a href="https://www.dreamingspanish.com">Dreaming Spanish</a>: videos in very simple Spanish. Start with “superbeginner” from week 2.</li>
+  <li><a href="https://www.spanishdict.com">SpanishDict</a>: dictionary with verb tables and audio.</li>
+  <li>From week 5, book one conversation with a human tutor every week or two. Nothing here replaces that.</li></ul></div>
+ <div><h2>After week 12</h2><ul class="t">
+  <li>Keep the daily reviews. They shrink to a few minutes.</li>
+  <li>Move to 30 minutes a day of listening to things you nearly understand.</li>
+  <li>Read graded readers marked A1 or A2.</li>
+  <li>Talk with Lucía without a set situation: tell her about your actual day.</li></ul></div>
+</div></section>
+<section class="sec w"><h2>Make it yours</h2>
+ <div class="two" style="margin-top:18px">
+  <div><label for="sGoal">Why you are learning</label><select id="sGoal"><option value="">Just because I want to</option><option value="travel">Travel</option><option value="family and friends">Family and friends</option><option value="work">Work</option><option value="living in a Spanish-speaking country">Moving abroad</option></select><p class="small soft">Lucía steers conversations towards this.</p></div>
+  <div><label for="sVoice">Accent</label><select id="sVoice"><option value="mx">Latin America</option><option value="es">Spain</option></select><p class="small soft">The course teaches Latin American Spanish and points out what differs in Spain.</p></div>
+  <div><label for="sRate">Audio speed</label><select id="sRate"><option value="0.7">Slow</option><option value="0.85">Relaxed</option><option value="1">Natural</option></select><p><button class="say" data-say="Hola, me llamo Lucía. Mucho gusto.">Test: Hola, me llamo Lucía</button></p><p class="small soft" id="vinfo"></p></div>
+  <div><label for="sSound">Listening exercises</label><select id="sSound"><option value="1">On</option><option value="">Off, I can't play sound now</option></select></div>
+  <div><label>Start again</label><button class="btn q" id="reset">Erase my progress</button><p class="small soft" id="syncinfo"></p></div>
+ </div>
+</section>
+</template>
+<script src="course.js"></script>
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s),app=$('#app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const today=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
+const ICO={spk:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9zM16 8a5 5 0 0 1 0 8zM17 4.5v2.2a6 6 0 0 1 0 10.6v2.2a8 8 0 0 0 0-15z"/></svg>',ok:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M3 8.5l3.5 3.5L13 4.5"/></svg>'};
+
+/* ---- course index ---- */
+const IT={},ALL=[],LES=[];
+UNITS.forEach((u,ui)=>{
+  u.lessons.forEach((l,li)=>{l.ks=l.items.split('\n').map(x=>{const[a,en]=x.split(' = '),alts=a.split('|'),k=alts[0].trim();IT[k]={k,en,alts,u:ui,phrase:k.split(' ').length>2};ALL.push(k);return k});LES.push({id:`${ui+1}.${li+1}`,u:ui,n:li,name:l.name,l})});
+  u.scene.ls=u.scene.lines.split('\n').map(x=>{const i=x.indexOf(': '),[es,en]=x.slice(i+2).split(' = ');return{who:x.slice(0,i),es,en}});
+  LES.push({id:`${ui+1}.4`,u:ui,n:3,name:u.scene.name,scene:true});
+});
+const byId=Object.fromEntries(LES.map(l=>[l.id,l]));
+
+/* ---- tiles ---- */
+const Q=['<path class="a" d="M20 20Q20 6 6 6Q6 20 20 20"/><path class="b" d="M0 0H8A8 8 0 0 1 0 8Z"/><circle class="c" cx="15" cy="3" r="2"/><circle class="c" cx="3" cy="15" r="2"/>',
+'<path class="a" d="M0 0H12A12 12 0 0 1 0 12Z"/><path class="b" d="M20 20V8L8 20Z"/><circle class="c" cx="4" cy="4" r="2.4"/>',
+'<path class="a" d="M20 0A20 20 0 0 1 0 20V14A14 14 0 0 0 14 0Z"/><circle class="b" cx="14.5" cy="14.5" r="3.2"/><circle class="c" r="7"/>',
+'<path class="a" d="M20 2L14 14L2 20L20 20Z"/><path class="b" d="M0 0L11 3L3 11Z"/>',
+'<path class="a" d="M20 20C9 20 7 9 20 2Z"/><path class="b" d="M20 20C20 9 9 7 2 20Z"/><circle class="c" cx="4" cy="4" r="3"/>',
+'<path class="a" d="M0 0H10V10H0Z"/><path class="b" d="M10 10H20V20H10Z"/><circle class="c" cx="10" cy="10" r="3"/>',
+'<path class="a" d="M0 7Q5 1 10 7T20 7V12Q15 18 10 12T0 12Z"/><circle class="b" cx="5" cy="17.5" r="2"/><circle class="c" cx="15" cy="2.5" r="2"/>',
+'<path class="b" d="M20 20L15 1H20ZM20 20L1 15V20Z"/><path class="a" d="M20 20L4 10L10 4Z"/><circle class="c" cx="4" cy="4" r="2.6"/>',
+'<path class="a" d="M0 0H20L0 20Z"/><path class="b" d="M0 0H11L0 11Z"/><circle class="c" cx="14.5" cy="14.5" r="2.6"/>',
+'<path class="a" d="M0 20A20 20 0 0 1 20 0V7A13 13 0 0 0 7 20Z"/><path class="b" d="M20 20V12A8 8 0 0 0 12 20Z"/><circle class="c" cx="3" cy="3" r="2.6"/>',
+'<path class="a" d="M10 0L20 10L10 20L0 10Z"/><path class="b" d="M10 5L15 10L10 15L5 10Z"/>',
+'<path class="a" d="M20 20Q8 18 4 4Q18 8 20 20Z"/><path class="b" d="M20 0Q14 6 20 12ZM0 20Q6 14 12 20Z"/><circle class="c" r="4"/>'];
+const B='#1546c0',Y='#ffc629',O='#ee4f1b',G='#138a63',W='#fff';
+const PAL=[[W,B,Y,O],[W,B,O,G],[W,G,Y,B],[Y,B,O,W]];
+function tile(l,laid){const p=laid?PAL[l.n]:['#2354cd','#3a68da','#3a68da','#3a68da'];const q=Q[l.u].replace(/class="(.)"/g,(m,c)=>`fill="${p[' abc'.indexOf(c)]}"`);
+  return `<svg class="tile" viewBox="0 0 40 40" aria-hidden="true"><path fill="${p[0]}" d="M0 0H40V40H0Z"/>${[0,90,180,270].map(a=>`<g transform="rotate(${a} 20 20)">${q}</g>`).join('')}<circle cx="20" cy="20" r="3" fill="${p[3]}"/></svg>`}
+
+/* ---- state ---- */
+const KEY='mosaico-es-1',fresh=()=>({e:0,t:0,done:{},srs:{},log:{},cfg:{goal:'',voice:'mx',rate:.85,sound:'1'}});
+let S=fresh();
+const fit=o=>{const f=fresh();return o&&typeof o==='object'?{...f,...o,cfg:{...f.cfg,...o.cfg}}:f};
+try{S=fit(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
+function merge(a,b){if(a.e!==b.e)return a.e>b.e?a:b;const r=fit(a.t>=b.t?a:b);r.done={...b.done};for(const k in a.done)r.done[k]=Math.min(a.done[k],b.done[k]??1e9);
+  r.srs={...b.srs};for(const k in a.srs)if(!r.srs[k]||a.srs[k][2]>=r.srs[k][2])r.srs[k]=a.srs[k];
+  r.log={};for(const d of new Set([...Object.keys(a.log),...Object.keys(b.log)])){const x=a.log[d]||{},y=b.log[d]||{};r.log[d]={};for(const f of['s','l','r','t'])r.log[d][f]=Math.max(x[f]||0,y[f]||0)}
+  r.t=Math.max(a.t,b.t);return r}
+let ref=null,synced=false,busy=false,dirty=false,timer=0;
+function save(){S.t=Date.now();try{S=merge(S,fit(JSON.parse(localStorage.getItem(KEY))))}catch(e){}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}dirty=true;clearTimeout(timer);timer=setTimeout(push,1500)}
+async function push(){if(!ref||!synced||busy||!dirty)return;busy=true;dirty=false;try{const s=await ref.get();if(s.exists)try{S=merge(S,fit(JSON.parse(s.data().json)))}catch(e){}await ref.set({json:JSON.stringify(S),t:S.t})}catch(e){dirty=true}busy=false}
+async function cloud(){try{const c=window.claude;if(!c?.use)return;const[db,user]=await Promise.all([c.use('db'),c.use('user')]);if(!db||!user)return;const id=await user.id();if(!id)return;
+  ref=db.doc('data/users/'+id+'/progress');const s=await ref.get();if(s.metadata?.fromCache&&!s.exists)return;
+  if(s.exists){try{S=merge(S,fit(JSON.parse(s.data().json)));try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}catch(e){}}
+  synced=true;dirty=S.t>0;push();if(!X&&!C)route()}catch(e){}}
+const log=(f,n=1)=>{const d=S.log[today()]??={};d[f]=(d[f]||0)+n};
+const L=d=>S.log[d]||{};
+const GAP=[0,1,3,7,16,35,80];
+const due=()=>Object.keys(S.srs).filter(k=>IT[k]&&S.srs[k][1]<=today()).sort((a,b)=>S.srs[a][1]-S.srs[b][1]||S.srs[a][0]-S.srs[b][0]);
+function grade(k,ok){const s=S.srs[k]||[1,0,0],b=ok?Math.min(6,s[0]+1):1;S.srs[k]=[b,today()+GAP[b],Date.now()]}
+const next=()=>LES.find(l=>!S.done[l.id]);
+const week=()=>Object.values(S.done).filter(d=>d>today()-6).length;
+
+/* ---- sound ---- */
+let tts=null,tok=0;const syn=window.speechSynthesis;
+const voices=()=>{try{return syn?syn.getVoices().filter(v=>/^es([-_]|$)/i.test(v.lang)):[]}catch(e){return[]}};
+function voice(){const v=voices(),pref=S.cfg.voice==='es'?[/es[-_]es/i,/./]:[/es[-_]mx/i,/es[-_](us|419)/i,/es[-_](?!es)/i,/./];for(const p of pref){const m=v.filter(x=>p.test(x.lang));if(m.length)return m.find(x=>/natural|premium|enhanced|google|paulina|m[oó]nica/i.test(x.name))||m[0]}}
+try{syn?.addEventListener?.('voiceschanged',()=>{vinfo()})}catch(e){}
+const hush=()=>{tok++;try{syn?.cancel()}catch(e){}if(tts?.active?.())tts.stop().catch(()=>{})};
+function say(text,o={}){hush();const my=tok,rate=(o.slow?.65:1)*S.cfg.rate,v=voice();
+  return new Promise(res=>{
+    if(!v&&tts){tts.speak(text,{language:'es',rate:Math.max(.7,rate)}).then(()=>res(my===tok),()=>res(false));return}
+    if(!syn)return res(false);
+    const u=new SpeechSynthesisUtterance(text);u.lang=v?v.lang:S.cfg.voice==='es'?'es-ES':'es-MX';if(v)u.voice=v;u.rate=rate;u.pitch=o.pitch||1;
+    const t=setTimeout(()=>res(my===tok),2500+text.length*160);u.onend=()=>{clearTimeout(t);res(my===tok)};u.onerror=()=>{clearTimeout(t);res(false)};say.u=u;
+    setTimeout(()=>{if(my===tok)try{syn.speak(u)}catch(e){res(false)}else res(false)},40)})}
+function vinfo(){const e=$('#vinfo');if(e){const v=voice();e.textContent=v?`Using this device's voice: ${v.name}.`:tts?"Using Claude's Spanish voice.":'No Spanish voice found here. Add one in your device settings, under spoken content or speech.'}}
+
+/* ---- microphone ---- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let mic=!!SR,rec=null;
+function listen(){hush();return new Promise((res,rej)=>{let r;try{r=rec=new SR()}catch(e){mic=false;return rej('off')}r.lang=S.cfg.voice==='es'?'es-ES':'es-MX';r.maxAlternatives=4;r.interimResults=false;let got=null,err='';
+  r.onresult=e=>{got=[...e.results[0]].map(a=>a.transcript)};r.onerror=e=>{err=e.error};
+  r.onend=()=>{rec=null;if(got)return res(got);if(/not-allowed|service|audio-capture/.test(err)){mic=false;rej('off')}else rej('quiet')};try{r.start()}catch(e){mic=false;rej('off')}})}
+
+/* ---- comparing answers ---- */
+const flat=s=>s.toLowerCase().replace(/[¿?¡!.,;:…"“”]/g,' ').replace(/\s+/g,' ').trim();
+const bare=s=>flat(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const right=(k,a)=>IT[k].alts.some(x=>bare(x)===bare(a));
+const exact=(k,a)=>IT[k].alts.some(x=>flat(x)===flat(a));
+const like=(a,b)=>{const x=bare(a).split(' '),y=bare(b).split(' ');let n=0;for(const w of x){const i=y.indexOf(w);if(i>=0){n++;y.splice(i,1)}}return n/x.length};
+
+/* ---- views ---- */
+let X=null,C=null,view='today';
+const V={today:vToday,course:vCourse,talk:vTalk,words:vWords,plan:vPlan};
+function route(){const h=location.hash.slice(1);view=V[h]?h:'today';X=null;C=null;saveX();rec?.abort?.();hush();$('#hd').hidden=false;document.querySelectorAll('nav a').forEach(a=>{const on=a.hash==='#'+view;a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});V[view]();scrollTo(0,0)}
+function go(h){if(location.hash==='#'+h)route();else location.hash=h}
+const tick=on=>`<span class="tick ${on?'on':''}">${on?ICO.ok:''}</span>`;
+
+function vToday(){
+  const n=next(),d=due().length,g=L(today()),rest=!g.l&&week()>=4&&n,laid=Object.keys(S.done).filter(i=>byId[i]).length;
+  const heavy=d>40,first=!laid;
+  const main=d&&!first?['review',`Review ${Math.min(d,20)} phrases`]:!g.l&&n&&!rest?['lesson',n.scene?`Play episode ${n.u+1}`:'Start the lesson']:!g.t&&!first?['talk','Practise talking']:n?['lesson','Do another lesson']:['talk','Talk with Lucía'];
+  const u=n?UNITS[n.u]:UNITS[11];
+  const mins=[...Array(7)].map((_,i)=>{const t=today()-6+i;return{l:new Date(t*864e5).toLocaleDateString('en',{weekday:'short',timeZone:'UTC'}),m:Math.round((L(t).s||0)/60)}}),mx=Math.max(25,...mins.map(x=>x.m));
+  app.innerHTML=`<section class="hero"><div class="w"><div><h1>${first?'Your first Spanish starts here':n?`Week ${n.u+1}: ${esc(u.name)}`:'The wall is finished'}</h1>
+  <p>${first?'No background needed. In ten minutes you will greet someone, say good morning and ask how they are.':n?`By the end of this week you can ${esc(u.can)}.`:'All 48 tiles are up. Keep your reviews going and talk as often as you can.'}</p>
+  <button class="btn y lg" data-go="${main[0]}">${main[1]}</button>
+  <ol class="steps">
+   <li>${tick(!d&&laid)}<span><b>Review</b><small>${d?`${d} ${d===1?'phrase is':'phrases are'} ready, about ${Math.max(1,Math.ceil(Math.min(d,20)*.3))} min`:first?'Starts tomorrow':'Nothing due today'}</small></span>${d?'<button class="btn q" data-go="review">Go</button>':''}</li>
+   <li>${tick(g.l)}<span><b>${n?(n.scene?`Episode ${n.u+1}: `:'New lesson: ')+esc(n.name):'Course complete'}</b><small>${!n?'Replay anything from Course':g.l?'Today’s is done. One more is fine, two is plenty':heavy?'Clear some reviews first, then come back':rest?'Four new ones this week already. Today is for talking':n.scene?'About 6 min':'About 10 min'}</small></span>${n?'<button class="btn q" data-go="lesson">Go</button>':''}</li>
+   <li>${tick(g.t)}<span><b>Talk</b><small>${first?'After your first lesson':'Chat with Lucía or act out a scene, 5 min'}</small></span><button class="btn q" data-go="talk">Go</button></li></ol></div>
+  <div class="wall" role="img" aria-label="${laid} of 48 tiles laid">${LES.map(l=>tile(l,S.done[l.id])).join('')}</div></div></section>
+  <section class="sec w two"><div><h2>${laid} of 48 tiles laid</h2><p>Every lesson and story episode lays one. Four make a unit, and twelve units cover the first three months.</p>
+  <p>You are learning <b>${Object.keys(S.srs).length}</b> phrases, and <b>${Object.values(S.srs).filter(s=>s[0]>=4).length}</b> of them have stuck for two weeks or more.</p>
+  ${laid?`<h3 style="margin-top:24px">You can now</h3><ul class="t">${UNITS.filter((u,i)=>S.done[(i+1)+'.4']).map(u=>`<li>${esc(u.can)}</li>`).join('')||`<li>use ${Object.keys(S.srs).length} phrases from “${esc(UNITS[0].name)}”</li>`}</ul>`:''}</div>
+  <div><h2>This week</h2><p>Aim for about 25 minutes, six days out of seven.</p>${mins.map(x=>`<div class="bar"><span>${x.l}</span><div><i style="width:${x.m/mx*100}%"></i></div><span>${x.m} min</span></div>`).join('')}</div></section>`;
+}
+
+function vCourse(){const n=next(),M=['Month 1: get by','Month 2: get to know people','Month 3: tell your story'];
+  app.innerHTML=UNITS.map((u,i)=>`${i%4===0?`<section class="month"><div class="w"><h2>${M[i/4]}</h2><p>Weeks ${i+1} to ${i+4}</p></div></section>`:''}<section class="w"><div class="unit ${n?.u===i?'cur':''}">${tile(LES[i*4+(S.done[(i+1)+'.4']?3:0)],true)}<div><h2>${i+1}. ${esc(u.name)}</h2><p>You will be able to ${esc(u.can)}.</p>
+  <div class="les">${LES.slice(i*4,i*4+4).map(l=>`<button data-les="${l.id}">${tile(l,S.done[l.id])}<span>${esc(l.name)}<small>${S.done[l.id]?'Done, play again':l===n?'Next up':l.scene?`Story, episode ${i+1}`:`${l.l.ks.length} phrases`}</small></span></button>`).join('')}</div></div></div></section>`).join('')}
+
+function vWords(){app.innerHTML=`<section class="sec w"><h1>Your phrasebook</h1><p>Every phrase in the course. Tap the Spanish to hear it. The bars show how firmly it has stuck.</p><div class="flt"><input type="text" id="wq" placeholder="Search Spanish or English" aria-label="Search"><select id="wf" aria-label="Show"><option value="mine">Learning</option><option value="weak">Weakest first</option><option value="all">Everything</option></select></div><div id="wl"></div></section>`;
+  if(!Object.keys(S.srs).length)$('#wf').value='all';const draw=()=>{const q=bare($('#wq').value),f=$('#wf').value;let ks=ALL.filter(k=>(f==='all'||S.srs[k])&&(!q||bare(k+' '+IT[k].en).includes(q)));if(f==='weak')ks.sort((a,b)=>S.srs[a][0]-S.srs[b][0]);
+  let u=-1;$('#wl').innerHTML=ks.map(k=>{const it=IT[k],b=S.srs[k]?.[0]||0;let h='';if(f!=='weak'&&it.u!==u){u=it.u;h=`<h3 style="margin:26px 0 8px">${u+1}. ${esc(UNITS[u].name)}</h3>`}return h+`<div class="wd"><button data-say="${esc(k)}">${esc(k)}</button><span>${esc(it.en)}</span><span class="str" role="img" aria-label="Strength ${b} of 6">${[1,2,3,4,5,6].map(i=>`<i class="${i<=b?'f':''}"></i>`).join('')}</span></div>`}).join('')||'<p>No phrases match. Try “Everything”.</p>'};
+  $('#wq').oninput=$('#wf').onchange=draw;draw()}
+
+function vPlan(){app.replaceChildren($('#planT').content.cloneNode(true));const m={sGoal:'goal',sVoice:'voice',sRate:'rate',sSound:'sound'};for(const id in m){const e=$('#'+id);e.value=String(S.cfg[m[id]]);e.onchange=()=>{S.cfg[m[id]]=m[id]==='rate'?+e.value:e.value;save();vinfo()}}
+  vinfo();$('#syncinfo').textContent=synced?'Progress is saved to your account and follows you between devices.':'Progress is saved in this browser.';
+  let sure=false;$('#reset').onclick=e=>{if(!sure){sure=true;e.target.textContent='Tap again to erase everything';return}const c=S.cfg,n=S.e+1;S=fresh();S.cfg=c;S.e=n;save();go('today')}}
+
+/* ---- sessions ---- */
+const opts=(k,f)=>{const it=IT[k],pool=shuf(ALL.filter(x=>x!==k&&IT[x][f]!==it[f]&&IT[x].u<=it.u));pool.sort((a,b)=>Math.abs(a.length-k.length)-Math.abs(b.length-k.length));return shuf([k,...shuf(pool.slice(0,7)).slice(0,3)])};
+const mk={pick:k=>({t:'pick',k,o:opts(k,'en')}),hear:k=>S.cfg.sound?{t:'hear',k,o:opts(k,'k')}:mk.pick(k),type:k=>({t:'type',k}),say:k=>({t:'say',k}),
+  build:k=>{const w=k.split(' ');if(w.length<3)return mk.type(k);const ex=shuf(ALL.filter(x=>IT[x].u===IT[k].u&&x!==k).flatMap(x=>x.split(' ')).filter(x=>!w.some(y=>flat(y)===flat(x)))).slice(0,2);return{t:'build',k,w:shuf([...w,...ex]),a:[]}}};
+function startLesson(id){const l=byId[id];if(l.scene)return begin({kind:'scene',id,q:[{t:'scene',u:l.u},...UNITS[l.u].scene.qs.map(([q,...o])=>({t:'q',q,c:o[0],o:shuf(o)})),{t:'act',u:l.u}]});
+  const ks=l.l.ks,q=[{t:'tip',id}],n=Math.ceil(ks.length/Math.ceil(ks.length/4));for(let i=0;i<ks.length;i+=n){const b=ks.slice(i,i+n);q.push({t:'meet',ks:b},...shuf(b).map((k,j)=>j%2?mk.hear(k):mk.pick(k)))}
+  const ph=ks.filter(k=>IT[k].phrase);q.push(...shuf(ph).slice(0,3).map(mk.build),...shuf(ph.length?ph:ks).slice(0,2).map(mk.say),...shuf(ks).slice(0,6).map(mk.type));begin({kind:'lesson',id,q})}
+function startReview(){const ks=due().slice(0,20);if(!ks.length)return go('today');begin({kind:'review',q:shuf(ks).map((k,i)=>{const b=S.srs[k][0];return b<=1?(i%2?mk.hear(k):mk.pick(k)):b===2?mk.build(k):mk.type(k)})})}
+function begin(x){C=null;X={i:0,ok:0,no:0,miss:[],n:x.q.length,...x};step()}
+function saveX(){try{X&&X.i<X.q.length?sessionStorage.setItem(KEY+'x',JSON.stringify(X)):sessionStorage.removeItem(KEY+'x')}catch(e){}}
+const foot=(msg,btns,c='')=>{let f=$('.foot');if(!f){f=document.createElement('div');f.className='foot';app.append(f)}f.className='foot '+c;f.innerHTML=`<div class="in"><div class="msg" role="status">${msg}</div><div class="row">${btns}</div></div>`};
+const cont='<button class="btn" id="next">Continue</button>';
+function step(){hush();rec?.abort?.();saveX();$('#hd').hidden=true;if(X.i>=X.q.length)return finish();const s=X.q[X.i];
+  app.innerHTML=`<div class="stage"><div class="top"><button class="btn q" id="quit">Close</button><div class="prog" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(X.i/X.q.length*100)}"><i style="width:${X.i/X.q.length*100}%"></i></div></div><div id="st"></div></div>`;
+  $('#quit').onclick=()=>go(view==='talk'?'today':view);STEP[s.t](s,$('#st'));scrollTo(0,0)}
+const adv=()=>{X.i++;step()};
+function mark(k,ok,again){if(ok)X.ok++;else{X.no++;if(!X.miss.includes(k))X.miss.push(k)}
+  if(X.kind==='review'&&!again&&!X.q[X.i].re){grade(k,ok);log('r');save()}}
+function verdict(k,ok,extra='',canFix){const it=IT[k];const s=X.q[X.i],idx=X.i,old=S.srs[k]&&[...S.srs[k]];mark(k,ok);if(!ok)X.q.push({...(mk[s.t]?mk[s.t](k):s),re:1});saveX();
+  foot(ok?`<b>${extra||'Right'}</b><br>${esc(k)}: ${esc(it.en)}`:`<b>Not quite. ${esc(k)}</b><br>${esc(it.en)}. It comes back in a moment.`,(!ok&&canFix?'<button class="btn q" id="mine">Mine was right too</button>':'')+cont,ok?'good':'bad');
+  $('#next').onclick=adv;$('#next').focus({preventScroll:true});if($('#mine'))$('#mine').onclick=()=>{X.q.pop();X.no--;X.ok++;X.miss=X.miss.filter(x=>x!==k);if(X.kind==='review'&&!s.re){if(old)S.srs[k]=old;grade(k,true);save()}adv()};
+  if(S.cfg.sound&&s.t!=='hear')say(k)}
+const spanish=t=>t.replace(/\[([^\]]+)\]/g,(m,x)=>`<button class="say" data-say="${esc(x)}">${esc(x)}</button>`);
+function choose(s,el,label){el.querySelectorAll('.opts button').forEach((b,i)=>b.onclick=()=>{if(el.dataset.done)return;el.dataset.done=1;const v=s.o[i],good=s.t==='q'?s.c:s.k;b.classList.add(v===good?'good':'bad');el.querySelectorAll('.opts button')[s.o.indexOf(good)].classList.add('good');
+  if(s.t!=='q')return verdict(s.k,v===good);v===good?X.ok++:X.no++;foot(v===good?'<b>Right</b>':`<b>Not quite.</b> ${esc(good)}.`,cont,v===good?'good':'bad');$('#next').onclick=adv;$('#next').focus({preventScroll:true})})}
+const STEP={
+ tip(s,el){const l=byId[s.id];el.innerHTML=`<h1 style="margin-bottom:22px">${esc(l.name)}</h1><div class="tip">${l.l.tip.map(p=>`<p>${spanish(p)}</p>`).join('')}</div>`;foot('Tap any Spanish to hear it.',cont);$('#next').onclick=adv},
+ meet(s,el){el.innerHTML=`<h2>Listen, then say each one aloud</h2><p class="soft">Copy the melody as well as the sounds. Tap as often as you like.</p><div class="meet">${s.ks.map(k=>`<button data-say="${esc(k)}"><span class="ic">${ICO.spk}</span><span><b lang="es">${esc(k)}</b>${esc(IT[k].en)}</span></button>`).join('')}</div>`;foot('<button class="btn q" id="all">Play all</button>',cont);$('#next').onclick=adv;$('#all').onclick=async()=>{for(const k of s.ks){if(!await say(k))break;await new Promise(r=>setTimeout(r,900));if(X?.q[X.i]!==s)break}}},
+ pick(s,el){el.innerHTML=`<p class="soft">What does this mean?</p><div class="row"><div class="big" lang="es">${esc(s.k)}</div><button class="say" data-say="${esc(s.k)}">Hear it</button></div><div class="opts">${s.o.map(o=>`<button>${esc(IT[o].en)}</button>`).join('')}</div>`;choose(s,el)},
+ hear(s,el){el.innerHTML=`<p class="soft">Which one do you hear?</p><div class="row" style="margin:8px 0 24px"><button class="spk" data-say="${esc(s.k)}" aria-label="Play">${ICO.spk}</button><button class="btn q" data-slow="${esc(s.k)}">Slower</button></div><div class="opts" lang="es">${s.o.map(o=>`<button>${esc(o)}</button>`).join('')}</div>`;choose(s,el);say(s.k);foot('',`<button class="btn q" id="skip">I can't listen now</button>`);$('#skip').onclick=()=>{X.q[X.i]=mk.pick(s.k);step()}},
+ build(s,el){el.innerHTML=`<p class="soft">Build this in Spanish</p><div class="big">${esc(IT[s.k].en)}</div><div class="ans" id="ans"></div><div class="row" id="bank">${s.w.map((w,i)=>`<button class="chip" lang="es" data-w="${i}">${esc(w)}</button>`).join('')}</div>`;
+  const d=()=>{$('#ans').innerHTML=s.a.map(i=>`<button class="chip" lang="es" data-r="${i}">${esc(s.w[i])}</button>`).join('');document.querySelectorAll('[data-w]').forEach(b=>b.classList.toggle('used',s.a.includes(+b.dataset.w)));if($('#chk'))$('#chk').disabled=!s.a.length};
+  foot('','<button class="btn" id="chk">Check</button>');d();let end=0;el.onclick=e=>{const w=e.target.dataset.w,r=e.target.dataset.r;if(end)return;if(w!=null)s.a.push(+w);else if(r!=null)s.a=s.a.filter(i=>i!==+r);else return;d()};
+  $('#chk').onclick=()=>{end=1;const a=s.a.map(i=>s.w[i]).join(' ');verdict(s.k,right(s.k,a),'',1)}},
+ type(s,el){el.innerHTML=`<p class="soft"><label for="ty" style="font-weight:400">Write this in Spanish</label></p><div class="big">${esc(IT[s.k].en)}</div><form><input type="text" id="ty" lang="es" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></form><div class="keys">${[...'áéíóúñ'].map(c=>`<button type="button" data-c="${c}">${c}</button>`).join('')}</div><p class="small soft">Capitals and punctuation do not matter.</p>`;
+  const i=$('#ty');i.focus({preventScroll:true});el.querySelector('.keys').onclick=e=>{const c=e.target.dataset.c;if(c){i.setRangeText(c,i.selectionStart,i.selectionEnd,'end');i.focus()}};
+  let end=0;const chk=()=>{if(end||!i.value.trim())return;end=1;i.readOnly=true;const ok=right(s.k,i.value);verdict(s.k,ok,ok&&!exact(s.k,i.value)?'Right. Watch the accent':'',1)};el.querySelector('form').onsubmit=e=>{e.preventDefault();chk()};
+  foot('',`<button class="btn q" id="idk">Show me</button><button class="btn" id="chk">Check</button>`);$('#chk').onclick=chk;$('#idk').onclick=()=>{if(end)return;end=1;i.readOnly=true;verdict(s.k,false)}},
+ say(s,el){el.innerHTML=`<p class="soft">Say this aloud</p><div class="big" lang="es">${esc(s.k)}</div><p>${esc(IT[s.k].en)}</p><div class="row" style="margin-top:18px"><button class="btn q" data-say="${esc(s.k)}">Hear it</button><button class="btn q" data-slow="${esc(s.k)}">Slower</button>${mic?'<button class="btn y" id="mic">Speak now</button>':''}</div><p id="heard" role="status"></p>`;
+  const done=()=>foot('Say it twice, then compare yourself with the audio.','<button class="btn" id="next">I said it</button>');done();$('#next').onclick=adv;
+  if($('#mic'))$('#mic').onclick=async e=>{const b=e.currentTarget,h=$('#heard');b.disabled=true;b.textContent='Listening…';h.textContent='';try{const a=await listen();if(X?.q[X.i]!==s)return;const best=a.map(t=>[like(s.k,t),t]).sort((x,y)=>y[0]-x[0])[0];h.textContent=`I heard: “${best[1]}”. `+(best[0]>=.75?'Clear and easy to understand.':'Listen once more and try again, a little slower.');if(best[0]>=.75){foot('<b>Well said</b>',cont,'good');$('#next').onclick=adv}}
+   catch(err){if(X?.q[X.i]!==s)return;if(err==='off'){b.hidden=true;h.textContent='The microphone is not available here. Say it aloud and compare with the audio.'}else h.textContent='I did not catch that. Try again closer to the microphone.'}b.disabled=false;b.textContent='Speak now'}},
+ scene(s,el){const c=UNITS[s.u].scene;el.innerHTML=`<p class="soft">Episode ${s.u+1}</p><h1>${esc(c.name)}</h1><p style="margin:12px 0 20px">${esc(c.intro)}</p><div class="row" style="margin-bottom:16px"><button class="btn y" id="play">Play the scene</button><button class="btn q" id="tr" aria-pressed="false">Show English</button></div>${c.ls.map((l,i)=>`<div class="line" data-i="${i}"><span class="who">${esc(l.who)}</span><span class="es" lang="es">${esc(l.es)}</span><button class="say" data-say="${esc(l.es)}">Hear</button><span class="en" hidden>${esc(l.en)}</span></div>`).join('')}`;
+  $('#tr').onclick=e=>{const on=e.target.getAttribute('aria-pressed')!=='true';e.target.setAttribute('aria-pressed',on);e.target.textContent=on?'Hide English':'Show English';el.querySelectorAll('.en').forEach(x=>x.hidden=!on)};
+  $('#play').onclick=()=>playAll(c.ls,el);foot('Listen first, read second, English last.',cont);$('#next').onclick=adv},
+ q(s,el){el.innerHTML=`<p class="soft">From the story</p><div class="big">${esc(s.q)}</div><div class="opts">${s.o.map(o=>`<button>${esc(o)}</button>`).join('')}</div>`;choose(s,el)},
+ act(s,el){const c=UNITS[s.u].scene,who=[...new Set(c.ls.map(l=>l.who))],me=s.me||(who.includes('Nina')?'Nina':who[0]);s.me=me;s.p??=0;const l=c.ls[s.p];
+  if(!l){log('t');save();return adv()}
+  el.innerHTML=`<p class="soft">Now you are ${esc(me)}. Line ${s.p+1} of ${c.ls.length}</p>${c.ls.slice(Math.max(0,s.p-2),s.p).map(x=>`<div class="line"><span class="who">${esc(x.who)}</span><span class="es" lang="es">${esc(x.es)}</span></div>`).join('')}<div class="line"><span class="who">${l.who===me?'Your line':esc(l.who)}</span><span class="es big" style="margin:4px 0" ${l.who===me?'id="mine"':'lang="es"'}>${esc(l.who===me?l.en:l.es)}</span></div>`;
+  const nx=()=>{s.p++;step()};
+  if(l.who!==me){say(l.es,{pitch:.85});foot(esc(l.en),cont);$('#next').onclick=nx}
+  else{foot('Say it in Spanish from memory.','<button class="btn" id="rev">Show the Spanish</button>');$('#rev').onclick=()=>{const m=$('#mine');m.textContent=l.es;m.lang='es';say(l.es);foot(esc(l.en),`<button class="btn q" data-say="${esc(l.es)}">Again</button>`+cont);$('#next').onclick=nx}}}
+};
+async function playAll(ls,el){const w=[...new Set(ls.map(l=>l.who))];for(let i=0;i<ls.length;i++){el.querySelectorAll('.line').forEach((x,j)=>x.style.background=j===i?'var(--fill)':'');const p=say(ls[i].es,{pitch:[1.08,.85,.97][w.indexOf(ls[i].who)%3]});if(!await p||!el.isConnected)break}el.querySelectorAll('.line').forEach(x=>x.style.background='')}
+
+function finish(){const x=X,l=byId[x.id],firstTime=l&&!S.done[l.id];saveX();
+  if(l){if(firstTime)S.done[l.id]=today();log('l');if(!l.scene)l.l.ks.forEach(k=>{if(!S.srs[k])S.srs[k]=[1,today()+1,Date.now()]})}save();
+  const n=next(),d=due().length;
+  app.innerHTML=`<div class="stage" style="text-align:center;padding-top:36px">${l?`<div class="lay">${tile(l,true)}</div>`:''}<h1>${l?(l.scene?`Unit ${l.u+1} finished`:'Tile laid'):x.kind==='act'?'Good acting':'Reviews done'}</h1><p style="margin-inline:auto">${l?(l.scene?`You can now ${esc(UNITS[l.u].can)}.`:`${l.l.ks.length} phrases from “${esc(l.name)}” are in your reviews. The first check is tomorrow.`):x.kind==='act'?'Run it again tomorrow and more lines will come without looking.':`${x.n-x.miss.length} of ${x.n} right first time.`}</p>
+  ${x.miss.length?`<div style="text-align:left;margin-top:24px"><h3>Say these once more</h3><div class="meet">${x.miss.map(k=>`<button data-say="${esc(k)}"><span class="ic">${ICO.spk}</span><span><b lang="es">${esc(k)}</b>${esc(IT[k].en)}</span></button>`).join('')}</div></div>`:''}</div>`;
+  foot('',`${!l&&d?'<button class="btn q" data-go="review">Review more</button>':l&&!L(today()).t?'<button class="btn q" data-go="talk">Practise talking</button>':''}<button class="btn" data-go="home">Back to today</button>`)}
+
+/* ---- talk ---- */
+let sample;
+function vTalk(){const n=next(),cur=n?n.u:11,off=sample===null;
+  app.innerHTML=`<section class="sec w"><h1>Talk</h1><p>Five minutes a day here is worth more than another lesson. Short, wrong sentences count.</p></section>
+  <section class="sec" style="background:var(--yel);color:#14182b"><div class="w"><h2>Chat with Lucía</h2><p>${off?'Lucía is not available in this view. Open the course on claude.ai to chat with her, or act out a scene below.':'She is your AI conversation partner. She sticks to words you have met, corrects one thing at a time and always offers you a way to answer.'}</p>${off?'':`<p><label for="tk">Situation</label><select id="tk" style="background:#fff;color:#14182b;max-width:640px">${TALKS.map((t,i)=>`<option value="${i}" ${i===cur?'selected':''}>${i+1}. ${esc(t)}</option>`).join('')}</select></p><button class="btn lg" id="tgo">Start talking</button>`}</div></section>
+  <section class="sec w"><h2>Act out a scene</h2><p>You play one of the characters. You see your line in English and say it in Spanish before you look.</p><div class="les">${UNITS.map((u,i)=>`<button data-act="${i}">${tile(LES[i*4+3],S.done[(i+1)+'.4'])}<span>${esc(u.scene.name)}<small>Episode ${i+1}</small></span></button>`).join('')}</div></section>`;
+  if($('#tgo'))$('#tgo').onclick=()=>chat(+$('#tk').value)}
+function rules(u){const kn=Object.keys(S.srs).filter(k=>IT[k]);return `You are Lucía, a warm, patient Spanish tutor having a spoken-style conversation with an adult who began from zero. Situation: ${TALKS[u]} The learner is in unit ${u+1} of 12 (roughly ${u<4?'the first weeks of A1':u<8?'mid A1':'late A1'}). ${S.cfg.goal?`They are learning for ${S.cfg.goal}.`:''} Use ${S.cfg.voice==='es'?'Spanish as spoken in Spain':'Latin American Spanish'} and address them as tú unless your role calls for usted.
+Phrases they know: ${kn.slice(-120).join(' / ')||'almost nothing yet, only Hola and Gracias'}.
+Rules: "es" is one or two very short sentences built mostly from what they know, with at most one new word, and it ends with an easy question that moves the situation on. Never use grammar beyond their unit. If their last message had a mistake that matters, put the ONE most useful correction in "fix"; ignore punctuation, missing accents and capitals. If they wrote in English, show in "fix" how to say it in Spanish. If the message was fine, "fix" is null. "why" is at most 15 plain English words. "hints" are two different short answers they could give next. After about eight exchanges, wrap up kindly.
+Reply with only this JSON: {"es":"...","en":"English translation of es","fix":{"better":"...","why":"..."} or null,"hints":[{"es":"...","en":"..."},{"es":"...","en":"..."}]}`}
+function chat(u,old){C={u,m:old?.m||[],busy:false,err:'',n:old?.n||0};X=null;$('#hd').hidden=true;
+  app.innerHTML=`<div class="stage"><div class="top"><button class="btn q" id="quit">End chat</button><b>Lucía, your AI tutor</b></div><p class="soft">${esc(TALKS[u])}</p><div class="chat" id="log" aria-live="polite"></div></div>`;
+  const f=document.createElement('div');f.className='foot';f.innerHTML=`<div class="in" style="display:block"><div class="row" id="hints" style="margin-bottom:10px"></div><form class="send"><input type="text" id="msg" lang="es" autocomplete="off" placeholder="Answer in Spanish, or in English if stuck" aria-label="Your answer">${mic?'<button type="button" class="btn y" id="mic">Speak</button>':''}<button class="btn" id="snd">Send</button></form></div>`;app.append(f);
+  $('#quit').onclick=()=>{C?.ctl?.abort();go('talk')};f.querySelector('form').onsubmit=e=>{e.preventDefault();if(C.busy)return C.ctl.abort();const v=$('#msg').value.trim();if(v){$('#msg').value='';ask(v)}};
+  if($('#mic'))$('#mic').onclick=async e=>{const b=e.currentTarget;b.disabled=true;b.textContent='Listening…';try{$('#msg').value=(await listen())[0]}catch(x){if(x==='off'){b.hidden=true;$('#msg').placeholder='No microphone here. Type your answer'}}b.disabled=false;b.textContent='Speak'};
+  C.m.length?drawChat():ask('')}
+function drawChat(){const g=$('#log');if(!g||!C)return;g.innerHTML=C.m.map((m,i)=>m.me!=null?`<div class="bub me">${esc(m.me)}</div>`:`${m.fix?`<div class="fix"><b lang="es">${esc(m.fix.better)}</b> <button class="say" data-say="${esc(m.fix.better)}">Hear</button><br>${esc(m.fix.why)}</div>`:''}<div class="bub"><div class="es" lang="es">${esc(m.es)}</div><div class="row" style="margin-top:8px"><button class="say" data-say="${esc(m.es)}">Hear</button><button class="say" data-en="${i}">${m.show?'Hide English':'English'}</button></div>${m.show?`<div style="margin-top:6px">${esc(m.en)}</div>`:''}</div>`).join('')+(C.busy?'<div class="bub soft">Lucía is thinking…</div>':'')+(C.err?`<div class="bub" style="background:var(--nobg)">${esc(C.err)} <button class="say" id="retry">Try again</button></div>`:'');
+  const last=C.m[C.m.length-1];$('#hints').innerHTML=last?.hints&&!C.busy?(last.open?last.hints.map(h=>`<button class="say" data-hint="${esc(h.es)}">${esc(h.es)} <span style="font-weight:400">(${esc(h.en)})</span></button>`).join(''):'<button class="say" id="help">Help me answer</button>'):'';
+  $('#snd').textContent=C.busy?'Stop':'Send';if($('#help'))$('#help').onclick=()=>{last.open=1;drawChat()};if($('#retry'))$('#retry').onclick=()=>ask(null);
+  g.querySelectorAll('[data-en]').forEach(b=>b.onclick=()=>{const m=C.m[b.dataset.en];m.show=!m.show;drawChat()});$('#hints').querySelectorAll('[data-hint]').forEach(b=>b.onclick=()=>{$('#msg').value=b.dataset.hint;$('#msg').focus()})}
+async function ask(v){const c=C;if(v)c.m.push({me:v});c.err='';c.busy=true;c.ctl=new AbortController();drawChat();scrollTo(0,document.body.scrollHeight);
+  try{if(sample===undefined)await smp;if(!sample)throw{code:'not_granted'};
+    const t=[{role:'user',content:rules(c.u)},{role:'user',content:'Begin the conversation.'},...c.m.slice(-24).map(m=>m.me!=null?{role:'user',content:m.me}:{role:'assistant',content:JSON.stringify({es:m.es,en:m.en,fix:m.fix,hints:m.hints})})];
+    const r=await sample.json(t,{cache:false,signal:c.ctl.signal});if(C!==c)return;if(!r?.es)throw{code:'invalid_json'};
+    c.m.push({es:String(r.es),en:String(r.en||''),fix:r.fix?.better?{better:String(r.fix.better),why:String(r.fix.why||'')}:null,hints:Array.isArray(r.hints)?r.hints.filter(h=>h?.es).slice(0,3).map(h=>({es:String(h.es),en:String(h.en||'')})):[]});
+    if(v!==''&&++c.n===3){log('t');save()}if(S.cfg.sound)say(String(r.es))}
+  catch(e){if(C!==c)return;c.err=e?.code==='cancelled'?'Stopped.':/not_granted|sampling_disabled|not_declared|capability/.test(e?.code)?'Lucía needs your permission to use Claude, and it is not available right now. Acting out a scene works without it.':e?.code==='rate_limited'?'You have reached a usage limit for now. Give it a while.':'That did not come through.'}
+  c.busy=false;drawChat();scrollTo(0,document.body.scrollHeight)}
+
+/* ---- wiring ---- */
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.say)say(d.say);else if(d.slow)say(d.slow,{slow:1});else if(d.les)startLesson(d.les);else if(d.act!=null)begin({kind:'act',q:[{t:'act',u:+d.act}]});
+  else if(d.go==='review')startReview();else if(d.go==='lesson')startLesson((next()||LES[0]).id);else if(d.go==='talk')go('talk');else if(d.go==='home')go('today')});
+document.addEventListener('keydown',e=>{if(!X||e.metaKey||e.ctrlKey||e.altKey)return;if(/^[1-4]$/.test(e.key)&&e.target.tagName!=='INPUT')document.querySelectorAll('.opts button')[e.key-1]?.click();
+  if(e.key==='Enter'&&!/INPUT|BUTTON/.test(e.target.tagName))($('#next')||$('#chk'))?.click()});
+let last=0;const beat=()=>{const n=Date.now();if((X||C)&&last){const s=Math.min(45,(n-last)/1e3);log('s',Math.round(s*10)/10)}last=(X||C)?n:0};
+for(const x of['pointerdown','keydown'])addEventListener(x,beat,true);
+addEventListener('hashchange',route);addEventListener('visibilitychange',()=>{if(document.hidden){hush();saveX();if(S.t)save();push()}});
+const smp=(async()=>{try{sample=(await window.claude?.use?.('sample'))||null}catch(e){sample=null}if(view==='talk'&&!C&&!X&&sample===null)vTalk()})();
+(async()=>{try{tts=(await window.claude?.use?.('tts'))||null;vinfo()}catch(e){}})();
+function boot(d){let x=d?.X;if(!x)try{x=JSON.parse(sessionStorage.getItem(KEY+'x')||'null')}catch(e){}route();
+  if(x?.q?.length&&x.i<x.q.length&&x.q.every(s=>(!s.k||IT[s.k])&&STEP[s.t])){X=x;step()}else if(d?.C?.m)chat(d.C.u,d.C);cloud()}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({X,C:C&&{u:C.u,m:C.m,n:C.n}}));
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script>
+</body>
+</html>
