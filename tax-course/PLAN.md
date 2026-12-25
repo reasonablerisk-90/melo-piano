@@ -132,8 +132,8 @@ the exam.
 62. Research, engagement letters, working papers, ethics, and tax planning vs evasion
 
 **Provinces:** all federal content applies everywhere. Personal and corporate provincial
-rates cover every province and territory. Quebec's separate returns (TP-1, CO-17, QST) get
-an overview unless you ask for full depth.
+rates cover every province and territory. Examples and client cases use Ontario by default.
+Quebec's separate returns (TP-1, CO-17, QST) get an overview only.
 
 ## 5. Practice content targets
 
@@ -195,7 +195,7 @@ Read directly from the budget's tax measures document. I have not found any of t
 
 - A web app that runs in the browser on iPad, phone and computer, and works offline once loaded
 - No account needed. Progress is saved on your device, with export and import for backup
-- Lives in its own `tax-course/` folder, separate from the Melo piano app
+- Lives in its own repository, separate from the Melo piano app
 - Lessons, cases and rates are data files, separate from the app code, so content can grow
 - Fictional clients only. No real client information should be entered
 
